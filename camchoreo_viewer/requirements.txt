@@ -1,0 +1,2 @@
+Flask>=3.0,<4
+huggingface_hub>=0.34,<2

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-mode="static">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Inspect CamChoreo camera movements and their temporal intervals.">
+  <title>CamChoreo · Scene viewer</title>
+  <link rel="stylesheet" href="static/style.css">
+  <script src="static/data-source.js" defer></script>
+  <script src="static/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./">CamChoreo <small>SCENE VIEWER</small></a>
+    <p id="inventory" role="status">Loading annotations…</p>
+    <nav><a href="https://arxiv.org/html/2608.10932" target="_blank" rel="noreferrer">Paper ↗</a><a href="https://huggingface.co/datasets/ddz16/CamChoreo" target="_blank" rel="noreferrer">Dataset ↗</a></nav>
+  </header>
+  <div class="workspace">
+    <aside aria-label="Video browser">
+      <div class="filters">
+        <label for="search">Search video IDs or movement labels</label>
+        <input id="search" type="search" placeholder="Pan left, Dolly In, video ID…">
+        <label for="scope">Intervals to find</label>
+        <select id="scope"><option value="all">All intervals</option><option value="single">Exactly one movement label</option><option value="compound">Simultaneous movement labels</option></select>
+        <label for="label">Movement label</label>
+        <select id="label"><option value="">Any movement</option></select>
+        <label for="availability">Video files</label>
+        <select id="availability"><option value="local" >Opened local videos</option><option value="" selected>All annotated videos</option><option value="missing">No local file opened</option></select>
+        <div class="list-heading"><span id="matches" role="status"></span><button id="reset" type="button">Reset</button></div>
+      </div>
+      <div id="video-list" aria-label="Matching videos"></div>
+      <p class="help">Filters find videos with a matching interval. Each selected video shows its complete timeline.</p>
+    </aside>
+    <main>
+      <section id="local-media" class="local-media" >
+        <h2>Open your downloaded videos</h2>
+        <p class="help">Choose the extracted CamChoreo videos folder or select MP4 files. The browser matches each file name to its annotations. Your videos stay on your computer.</p>
+        <button id="choose-folder" type="button">Choose video folder</button>
+        <button id="choose-files" type="button">Choose MP4 files</button>
+        <input id="local-folder" type="file" webkitdirectory multiple hidden>
+        <input id="local-files" type="file" accept="video/mp4,.mp4" multiple hidden>
+        <p id="local-status" class="help" role="status">Annotations are available below. Open local files to play videos. Obtain videos through the approved <a href="https://huggingface.co/datasets/ddz16/CamChoreo" target="_blank" rel="noreferrer">dataset download</a>.</p>
+      </section>
+      <section class="counts" aria-label="Clip counts for all annotations">
+        <div><strong id="total-count">—</strong><span>All annotation intervals</span></div>
+        <div><strong id="single-count">—</strong><span>Intervals with one label</span></div>
+        <div><strong id="compound-count">—</strong><span>Intervals with several labels</span></div>
+      </section>
+      <details class="count-note"><summary>What do these clip counts mean?</summary><p>An interval is a continuous part of a video with one annotation record. Cutting at every annotation boundary would give 8,591 clips. Of these, 4,794 have one movement label. The other 3,797 have several movements at the same time.</p><p>For example, a video has Pan left from 0–2 seconds, Pan left and Tilt up from 2–4 seconds, and Static from 4–6 seconds. Cutting it gives three clips. Two have one label. The middle clip has two labels. A time cut cannot separate its two simultaneous movements.</p><p>Static counts as one label. Counts use all annotations, including videos that are not available for playback. These counts describe possible cuts; the viewer does not create new video files.</p><p id="merged-counts"></p><p>Speed remains visible in the annotations. It does not define the movement label. The release uses Crane for Pedestal and includes Free Fly. Original names remain unchanged. Production tags in <code>special_movement</code> do not determine the label count.</p></details>
+      <p id="status" role="status">Loading scenes…</p>
+      <section id="detail" hidden>
+        <div class="detail-heading"><div><h1 id="title"></h1><p id="meta" class="help"></p></div><div class="navigation"><button type="button" id="previous" aria-label="Previous video">←</button><button type="button" id="next" aria-label="Next video">→</button><button type="button" id="shuffle">Shuffle</button></div></div>
+        <div class="inspector">
+          <div class="video-column">
+            <div class="player"><video id="video" controls playsinline muted preload="metadata" aria-label="Selected CamChoreo video"></video><p id="media-error" role="status" hidden></p></div>
+            <div class="transport"><button type="button" id="play">Play</button><button type="button" id="whole">Whole video</button><label><input type="checkbox" id="loop" checked> Loop</label><label for="speed">Speed</label><select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+            <p id="playback" class="help" role="status">Select an interval to play only that part.</p>
+            <h2>Annotation timeline</h2>
+            <div id="timeline" aria-label="Click an interval to select it"></div>
+            <p id="active-labels" class="active-labels" aria-live="polite"></p>
+            <p class="help">Green intervals contain one label. Purple intervals contain simultaneous labels. Interval playback uses browser time seeking and can stop slightly after a boundary.</p>
+          </div>
+          <section class="annotations" aria-label="Original temporal annotations">
+            <div class="section-heading"><h2>Motion intervals</h2><a id="download" download>Original JSON ↓</a></div>
+            <div id="segments"></div>
+            <details><summary>Complete source record</summary><pre id="original"></pre></details>
+          </section>
+        </div>
+      </section>
+      <p class="help">← / → Previous or next video · Space Play or pause · Videos start muted.</p>
+      <p id="provenance" class="help"></p>
+    </main>
+  </div>
+</body>
+</html>
